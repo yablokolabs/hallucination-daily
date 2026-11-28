@@ -1,27 +1,99 @@
-## Devvit React Starter
+<p align="center"><img src="assets/logo-dark.png" alt="Hallucination" width="640"></p>
 
-A starter to build web applications on Reddit's developer platform
+**Five chatbots answer the same question. One of them is hallucinating. Find it.**
 
-- [Devvit](https://developers.reddit.com/): A way to build and deploy immersive games on Reddit
-- [Vite](https://vite.dev/): For compiling the webView
-- [React](https://react.dev/): For UI
-- [Hono](https://hono.dev/): For backend logic
-- [Tailwind](https://tailwindcss.com/): For styles
-- [TypeScript](https://www.typescriptlang.org/): For type safety
+Hallucination is a daily game that runs inside Reddit posts, built on [Devvit Web](https://developers.reddit.com/). Every day a new post asks five bots one question. Four tell the truth. One confidently makes something up, and you catch it by the way its story falls apart, not by knowing trivia.
 
-## Getting Started
+- Play: [r/hallucination_dai_dev](https://www.reddit.com/r/hallucination_dai_dev)
 
-> Make sure you have Node 22 downloaded on your machine before running!
+- App: [developers.reddit.com/apps/hallucination-daily](https://developers.reddit.com/apps/hallucination-daily)
 
-1. Run `npm create devvit@latest --template=react`
-2. Go through the installation wizard. You will need to create a Reddit account and connect it to Reddit developers
-3. Copy the command on the success page into your terminal
+## How to play
 
-## Commands
+1. Read the five answers to today's question.
 
-- `npm run dev`: Starts a development server where you can develop your application live on Reddit.
-- `npm run build`: Builds your client and server projects
-- `npm run deploy`: Uploads a new version of your app
-- `npm run launch`: Publishes your app for review
-- `npm run login`: Logs your CLI into Reddit
-- `npm run type-check`: Type checks, lints, and prettifies your app
+2. Use up to **3 probes** on any bot:
+   - **Source?** asks where it got that.
+   - **How so?** asks it to explain.
+   - **You sure?** pushes back.
+
+   The liar's follow-ups contradict its own answer. Honest bots stay consistent.
+
+3. **Accuse** one bot. You get one accusation per day.
+
+4. The result card shows whether you caught it, the slip that gave it away, your streak, and how the community voted.
+
+5. Post your result as a spoiler-safe comment, or join the subreddit to get tomorrow's puzzle.
+
+## The bots
+
+| Bot         | Personality                |
+| ----------- | -------------------------- |
+| ORBIT       | Relentlessly helpful       |
+| Prof. Quill | Has read everything, twice |
+| BYTE-9      | Facts. Only facts.         |
+| Mabel       | Your nan, but a chatbot    |
+| VEX         | Answers. Reluctantly.      |
+
+Any of them can be the liar, and it is never the same bot two days in a row.
+
+## Design rules
+
+- **The lie must be findable from the puzzle itself.** The liar slips through self-contradiction, an impossible date or source, or numbers that do not add up. You never need outside knowledge.
+
+- **The honest bots are true.** Every honest answer was fact-checked by a reviewer who did not write it.
+
+- **No live AI at play time.** All 14 puzzles are written and checked in advance, so an honest bot can never make a real mistake.
+
+- **No spoilers.** Post titles, the feed preview and shared comments never reveal the liar. The accusation in a comment sits behind Reddit spoiler tags.
+
+## Daily loop
+
+- A scheduled job creates a new puzzle post every day at 00:00 UTC. Moderators can also post one from the subreddit menu.
+
+- Your probes and accusation are saved per day in Redis, so a reload or a second device shows the same game.
+
+- Your streak counts days in a row, and resets after a missed day.
+
+- Vote shares on the result card always add up to 100%.
+
+## Project layout
+
+```
+src/client/          React UI: splash (feed card) and game (expanded view)
+src/server/          Hono server: API routes, scheduler, menu, install trigger
+src/server/content/  the 14 hand-checked puzzles
+src/shared/          types, bot profiles, the result comment format
+test/                bun tests: game logic, content rules, comment format
+tools/preview.ts     local mock API to preview the UI without Reddit
+tools/demo-music.ts  the demo video's music bed, generated from code
+assets/              icon, logo, subreddit banner and icon
+```
+
+## Development
+
+You need [Bun](https://bun.sh), Node 24 or later, and a Reddit developer account.
+
+```sh
+bun install
+bun test               # game logic, content and comment tests
+bunx tsc --build       # type check
+bun run lint
+bun run build
+bunx devvit playtest   # run it live in your own test subreddit
+bunx devvit upload     # upload a new version
+```
+
+To preview the UI locally without Reddit, run `bun tools/preview.ts`. Set `DAY` to pick a puzzle and `PORT` to change the port (default 5199).
+
+## Demo video music
+
+The music in the demo video is original. `tools/demo-music.ts` synthesises it from code, with no samples or third-party audio:
+
+```sh
+bun tools/demo-music.ts music.wav 57.8
+```
+
+## Licence
+
+BSD-3-Clause. See [LICENSE](LICENSE).
