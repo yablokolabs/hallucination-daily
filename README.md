@@ -6,6 +6,8 @@ Hallucination is a daily game that runs inside Reddit posts, built on [Devvit We
 
 - Play: [r/hallucination_dai_dev](https://www.reddit.com/r/hallucination_dai_dev)
 
+- Demo video (58 s): [vimeo.com/1250865654](https://vimeo.com/1250865654)
+
 - App: [developers.reddit.com/apps/hallucination-daily](https://developers.reddit.com/apps/hallucination-daily)
 
 ## How to play
